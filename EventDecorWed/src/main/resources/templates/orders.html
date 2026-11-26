@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Đơn đặt của tôi')}"></head>
+<body>
+<th:block th:replace="~{fragments :: nav}"></th:block>
+
+<div class="container">
+  <h3 class="mb-3">Lịch sử đặt dịch vụ</h3>
+  <p th:if="${orders.empty}">Bạn chưa có đơn nào.</p>
+  <table class="table align-middle" th:unless="${orders.empty}">
+    <thead><tr><th>Mã</th><th>Ngày tổ chức</th><th>Nhà cung cấp</th><th>Tổng</th><th>Thanh toán</th><th>Trạng thái</th><th></th></tr></thead>
+    <tbody><tr th:each="o : ${orders}">
+      <td th:text="'#' + ${o.id}"></td>
+      <td th:text="${#temporals.format(o.eventDate,'dd/MM/yyyy')}"></td>
+      <td th:text="${o.shop.name}"></td>
+      <td th:text="${#numbers.formatDecimal(o.total,1,'POINT',0,'COMMA')} + ' ₫'"></td>
+      <td th:text="${o.paymentStatus == 'PAID' ? 'Đã thanh toán đủ' : (o.paymentStatus == 'DEPOSIT_PAID' ? 'Đã cọc' : 'Chưa thanh toán')}"></td>
+      <td><span class="badge bg-secondary" th:text="${o.status.label}"></span></td>
+      <td><a class="btn btn-sm btn-outline-primary" th:href="@{/orders/{id}(id=${o.id})}">Chi tiết</a></td>
+    </tr></tbody>
+  </table>
+
+  <hr class="my-5">
+  <h4 class="mb-3" style="color:#7a1f3d">Gói dịch vụ theo yêu cầu &amp; Báo giá từ đối tác</h4>
+  <p class="text-muted" th:if="${quotes == null or quotes.empty}">Bạn chưa gửi yêu cầu gói dịch vụ riêng nào.</p>
+  <table class="table align-middle" th:if="${quotes != null and !quotes.empty}">
+    <thead>
+      <tr><th>Đối tác</th><th>Dịch vụ yêu cầu</th><th>Tư vấn từ đối tác</th><th>Giá báo</th><th>Trạng thái</th><th></th></tr>
+    </thead>
+    <tbody>
+      <tr th:each="q : ${quotes}">
+        <td><a th:href="@{/shop/{id}(id=${q.shop.id})}" class="text-decoration-none fw-semibold" th:text="${q.shop.name}"></a></td>
+        <td th:text="${q.selectedServices}"></td>
+        <td th:text="${q.sellerNote ?: 'Đang chờ đối tác gọi tư vấn'}"></td>
+        <td class="fw-bold" style="color:#b03060"
+            th:text="${q.quotedPrice != null ? #numbers.formatDecimal(q.quotedPrice,1,'POINT',0,'COMMA') + ' ₫' : 'Chưa báo giá'}"></td>
+        <td>
+          <span class="badge"
+                th:classappend="${q.status == 'PAID' ? 'bg-success' : (q.status == 'QUOTED' ? 'bg-primary' : (q.status == 'CANCELLED' ? 'bg-danger' : 'bg-secondary'))}"
+                th:text="${q.status == 'NEW' ? 'Chờ tư vấn' : (q.status == 'CONSULTED' ? 'Đã tư vấn' : (q.status == 'QUOTED' ? 'Đã báo giá - Chờ thanh toán' : (q.status == 'PAID' ? 'Đã thanh toán' : 'Đã hủy')))}"></span>
+        </td>
+        <td>
+          <form th:if="${q.status == 'QUOTED'}" th:action="@{/orders/quotes/{id}/pay(id=${q.id})}" method="post">
+            <button class="btn btn-sm btn-primary">💳 Thanh toán</button>
+          </form>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

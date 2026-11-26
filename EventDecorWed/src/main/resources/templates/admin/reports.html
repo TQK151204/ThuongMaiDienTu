@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Xử lý báo cáo')}"></head>
+<body>
+<th:block th:replace="~{fragments :: nav}"></th:block>
+<div class="container">
+  <h3 class="mb-3">Xử lý báo cáo</h3>
+  <p th:if="${reports.empty}" class="text-muted">Chưa có báo cáo nào.</p>
+  <table class="table align-middle" th:unless="${reports.empty}">
+    <thead><tr><th>Ngày</th><th>Người báo cáo</th><th>Đối tượng</th><th>Lý do</th><th>Trạng thái</th></tr></thead>
+    <tbody><tr th:each="r : ${reports}">
+      <td th:text="${#temporals.format(r.createdAt,'dd/MM/yyyy HH:mm')}"></td>
+      <td th:text="${r.reporter.email}"></td>
+      <td><span class="badge bg-dark" th:text="${r.targetType}"></span> <span th:text="${r.targetName}"></span></td>
+      <td th:text="${r.reason}"></td>
+      <td>
+        <span class="badge bg-success" th:if="${r.status == 'RESOLVED'}">Đã xử lý</span>
+        <small class="d-block text-muted" th:if="${r.adminNote}" th:text="${r.adminNote}"></small>
+        <form th:if="${r.status == 'OPEN'}" th:action="@{/admin/reports/{id}/handle(id=${r.id})}" method="post" class="d-flex gap-1">
+          <input name="note" class="form-control form-control-sm" placeholder="Ghi chú xử lý">
+          <button class="btn btn-sm btn-primary text-nowrap">Xử lý</button></form></td>
+    </tr></tbody>
+  </table>
+  <p class="text-muted small">Mẹo: để khóa nhà cung cấp/người dùng vi phạm, dùng menu Nhà cung cấp / Người dùng.</p>
+</div>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

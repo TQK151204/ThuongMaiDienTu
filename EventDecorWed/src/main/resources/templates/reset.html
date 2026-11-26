@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Đặt lại mật khẩu')}"></head>
+<body>
+<th:block th:replace="~{fragments :: nav}"></th:block>
+<div class="container" style="max-width:420px">
+  <h3 class="mb-3">Đặt lại mật khẩu</h3>
+  <div class="alert alert-danger" th:if="${!valid}">Link không hợp lệ hoặc đã hết hạn.</div>
+  <form th:if="${valid}" th:action="@{/reset}" method="post">
+    <input type="hidden" name="token" th:value="${token}">
+    <input name="password" type="password" class="form-control mb-3" placeholder="Mật khẩu mới" required minlength="6">
+    <button class="btn btn-primary w-100">Đổi mật khẩu</button>
+  </form>
+</div>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

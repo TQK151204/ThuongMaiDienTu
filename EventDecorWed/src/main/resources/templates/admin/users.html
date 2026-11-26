@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Quản lý người dùng')}"></head>
+<body>
+<th:block th:replace="~{fragments :: nav}"></th:block>
+
+<div class="container py-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0" style="color:#7a1f3d">Quản lý người dùng</h3>
+    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createUserModal">
+      ➕ Tạo tài khoản
+    </button>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table align-middle table-hover">
+      <thead class="table-light">
+        <tr><th>ID</th><th>Họ tên</th><th>Email</th><th>Đăng nhập</th><th>Vai trò</th><th>Thao tác</th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="u : ${users}">
+          <td th:text="${u.id}"></td>
+          <td th:text="${u.fullName}"></td>
+          <td th:text="${u.email}"></td>
+          <td th:text="${u.provider}"></td>
+          <td>
+            <form th:action="@{/admin/users/{id}/role(id=${u.id})}" method="post" class="d-flex gap-1">
+              <select name="role" class="form-select form-select-sm" th:disabled="${u.id == me}">
+                <option th:each="r : ${roles}" th:value="${r}" th:text="${r}" th:selected="${r == u.role}"></option>
+              </select>
+              <button class="btn btn-sm btn-outline-primary text-nowrap" th:disabled="${u.id == me}">Đổi</button>
+            </form>
+          </td>
+          <td class="text-nowrap">
+            <form th:action="@{/admin/users/{id}/toggle(id=${u.id})}" method="post" class="d-inline">
+              <button th:class="${u.enabled} ? 'btn btn-sm btn-outline-warning' : 'btn btn-sm btn-outline-success'"
+                      th:text="${u.enabled} ? 'Khóa' : 'Mở khóa'" th:disabled="${u.id == me}"></button>
+            </form>
+            <form th:action="@{/admin/users/{id}/delete(id=${u.id})}" method="post" class="d-inline ms-1"
+                  onsubmit="return confirm('Bạn chắc chắn muốn xóa tài khoản này?')">
+              <button class="btn btn-sm btn-outline-danger" th:disabled="${u.id == me}">Xóa</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Tạo tài khoản mới -->
+<div class="modal fade" id="createUserModal" tabindex="-1">
+  <div class="modal-dialog">
+    <form th:action="@{/admin/users/create}" method="post" class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">Tạo tài khoản mới</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Họ và tên <span class="text-danger">*</span></label>
+          <input name="fullName" class="form-control" placeholder="Nguyễn Văn A" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Email <span class="text-danger">*</span></label>
+          <input name="email" type="email" class="form-control" placeholder="user@example.com" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Số điện thoại</label>
+          <input name="phone" class="form-control" placeholder="0901 234 567">
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Mật khẩu (≥ 6 ký tự) <span class="text-danger">*</span></label>
+          <input name="password" type="password" minlength="6" class="form-control" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Vai trò <span class="text-danger">*</span></label>
+          <select name="role" class="form-select" onchange="document.getElementById('newShopBox').style.display = this.value === 'SELLER' ? 'block' : 'none'">
+            <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"></option>
+          </select>
+        </div>
+        <div id="newShopBox" class="mb-2" style="display:none">
+          <label class="form-label small fw-semibold">Tên đơn vị cung cấp (Shop)</label>
+          <input name="shopName" class="form-control" placeholder="VD: Studio Hoa Cưới ABC">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+        <button class="btn btn-primary">Tạo tài khoản</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

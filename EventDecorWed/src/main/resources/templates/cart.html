@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Giỏ dịch vụ')}"></head>
+<body>
+<th:block th:replace="~{fragments :: nav}"></th:block>
+<div class="container">
+  <h3 class="mb-3">Giỏ dịch vụ</h3>
+  <p th:if="${items.empty}">Giỏ trống. <a th:href="@{/}">Khám phá dịch vụ</a></p>
+  <table class="table align-middle" th:unless="${items.empty}">
+    <thead><tr><th>Dịch vụ</th><th>Nhà cung cấp</th><th>Ngày tổ chức</th><th style="width:170px">Số khách</th><th>Tạm tính</th><th></th></tr></thead>
+    <tbody><tr th:each="i : ${items}">
+      <td th:text="${i.service.name}"></td><td th:text="${i.service.shop.name}"></td>
+      <td th:text="${#temporals.format(i.eventDate,'dd/MM/yyyy')}"></td>
+      <td>
+        <form th:if="${i.service.pricingType.name() != 'FIXED'}" th:action="@{/cart/update}" method="post" class="d-flex gap-1">
+          <input type="hidden" name="id" th:value="${i.id}">
+          <input type="number" name="guests" min="1" th:value="${i.guests}" class="form-control form-control-sm">
+          <button class="btn btn-sm btn-outline-secondary">OK</button></form>
+        <span th:if="${i.service.pricingType.name() == 'FIXED'}" class="text-muted">Trọn gói</span></td>
+      <td th:text="${#numbers.formatDecimal(i.subtotal,1,'POINT',0,'COMMA')} + ' ₫'"></td>
+      <td><form th:action="@{/cart/remove}" method="post"><input type="hidden" name="id" th:value="${i.id}"><button class="btn btn-sm btn-outline-danger">Xóa</button></form></td>
+    </tr></tbody>
+  </table>
+  <div class="d-flex justify-content-end align-items-center gap-3" th:unless="${items.empty}">
+    <h5 class="m-0">Tổng: <span class="text-danger" th:text="${#numbers.formatDecimal(total,1,'POINT',0,'COMMA')} + ' ₫'"></span></h5>
+    <a class="btn btn-primary" th:href="@{/checkout}">Tiến hành đặt</a>
+  </div>
+</div>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Yêu cầu báo giá')}"></head>
+<body>
+<th:block th:replace="~{fragments :: nav}"></th:block>
+
+<div class="container py-4">
+  <h3 class="mb-3" style="color:#7a1f3d">Quản lý đơn hàng dịch vụ (Tư vấn &amp; Gửi báo giá)</h3>
+  <p class="text-muted" th:if="${quotes.empty}">Chưa có yêu cầu gói dịch vụ nào từ khách hàng.</p>
+
+  <div class="row g-3" th:unless="${quotes.empty}">
+    <div class="col-12" th:each="q : ${quotes}">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+            <div>
+              <h5 class="mb-1">
+                <span th:text="${q.customerName}"></span>
+                <span class="badge ms-2"
+                      th:classappend="${q.status == 'PAID' ? 'bg-success' : (q.status == 'QUOTED' ? 'bg-primary' : (q.status == 'CONSULTED' ? 'bg-info text-dark' : (q.status == 'CANCELLED' ? 'bg-danger' : 'bg-secondary')))}"
+                      th:text="${q.status == 'NEW' ? 'Mới' : (q.status == 'CONSULTED' ? 'Đã gọi tư vấn' : (q.status == 'QUOTED' ? 'Đã gửi báo giá - Chờ khách thanh toán' : (q.status == 'PAID' ? 'Khách đã thanh toán' : 'Đã hủy')))}"></span>
+              </h5>
+              <div class="small text-muted">
+                📞 <a th:href="'tel:' + ${q.customerPhone}" class="fw-semibold" th:text="${q.customerPhone}"></a>
+                · ✉️ <span th:text="${q.customerEmail}"></span>
+                <span th:if="${q.eventDate != null}" th:text="' · 📅 ' + ${#temporals.format(q.eventDate,'dd/MM/yyyy')}"></span>
+                <span th:if="${q.guests != null}" th:text="' · 👥 ' + ${q.guests} + ' khách'"></span>
+              </div>
+            </div>
+            <small class="text-muted" th:text="${#temporals.format(q.createdAt,'dd/MM/yyyy HH:mm')}"></small>
+          </div>
+
+          <p class="mb-1 small"><b>Mục dịch vụ chọn:</b> <span th:text="${q.selectedServices}"></span></p>
+          <p class="mb-3 small"><b>Mô tả yêu cầu:</b> <span th:text="${q.description}"></span></p>
+
+          <!-- Khu vực thao tác của Đối tác (khi chưa thanh toán & chưa hủy) -->
+          <div th:if="${q.status != 'PAID' and q.status != 'CANCELLED'}" class="bg-light p-3 rounded border">
+            <div class="d-flex gap-2 mb-3">
+              <form th:if="${q.status == 'NEW'}" th:action="@{/seller/quotes/{id}/consult(id=${q.id})}" method="post">
+                <button class="btn btn-sm btn-outline-info">📞 Đánh dấu đã gọi tư vấn</button>
+              </form>
+              <form th:action="@{/seller/quotes/{id}/cancel(id=${q.id})}" method="post" onsubmit="return confirm('Hủy yêu cầu này?')">
+                <button class="btn btn-sm btn-outline-danger">Hủy yêu cầu</button>
+              </form>
+            </div>
+
+            <form th:action="@{/seller/quotes/{id}/send-quote(id=${q.id})}" method="post" class="row g-2 align-items-end">
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Giá báo cho khách (VNĐ) <span class="text-danger">*</span></label>
+                <input type="number" name="quotedPrice" min="1000" step="1000" class="form-control form-control-sm"
+                       th:value="${q.quotedPrice}" placeholder="VD: 15000000" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold mb-1">Nội dung tư vấn / Chi tiết báo giá</label>
+                <input name="sellerNote" class="form-control form-control-sm" th:value="${q.sellerNote}"
+                       placeholder="VD: Đã thống nhất gói trang trí hoa tươi + MC, bao gồm setup...">
+              </div>
+              <div class="col-md-3 d-grid">
+                <button class="btn btn-primary btn-sm">💰 Gửi báo giá cho khách</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Khi khách đã thanh toán -->
+          <div th:if="${q.status == 'PAID'}" class="alert alert-success py-2 mb-0 small">
+            ✅ Khách đã thanh toán: <b th:text="${#numbers.formatDecimal(q.quotedPrice,1,'POINT',0,'COMMA')} + ' ₫'"></b>
+            <span th:if="${q.sellerNote}" th:text="' · Ghi chú: ' + ${q.sellerNote}"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

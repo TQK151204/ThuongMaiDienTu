@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Đăng ký')}"></head>
+<body>
+<th:block th:replace="~{fragments :: nav}"></th:block>
+
+<div class="container my-4" style="max-width:560px">
+  <h3 class="mb-1 text-center">Đăng ký</h3>
+  <p class="text-muted text-center small mb-4">Tạo tài khoản mới để sử dụng dịch vụ</p>
+
+  <form th:action="@{/register}" method="post">
+    <!-- Chọn loại tài khoản -->
+    <div class="mb-3 text-center">
+      <label class="me-4">
+        <input type="radio" name="type" value="CUSTOMER" checked onchange="toggleSellerFields(false)"> Khách hàng
+      </label>
+      <label>
+        <input type="radio" name="type" value="SELLER" onchange="toggleSellerFields(true)"> Nhà cung cấp dịch vụ
+      </label>
+    </div>
+
+    <!-- THÔNG TIN TÀI KHOẢN -->
+    <div class="text-uppercase fw-bold small text-warning-emphasis mb-2">
+      Thông tin tài khoản
+    </div>
+    <div class="row g-2 mb-2">
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold mb-1">Họ và tên <span class="text-danger">*</span></label>
+        <input name="fullName" class="form-control" placeholder="Nguyễn Văn A" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold mb-1">Số điện thoại <span class="text-danger">*</span></label>
+        <input name="phone" type="tel" class="form-control" placeholder="0901 234 567" required>
+      </div>
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label small fw-semibold mb-1">Email <span class="text-danger">*</span></label>
+      <input name="email" type="email" class="form-control" placeholder="email@example.com" required>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label small fw-semibold mb-1">Mật khẩu <span class="text-danger">*</span></label>
+      <input name="password" type="password" class="form-control" placeholder="Mật khẩu (≥ 6 ký tự)" required minlength="6">
+    </div>
+
+    <!-- PHẦN MỞ RỘNG CHO NHÀ CUNG CẤP DỊCH VỤ -->
+    <fieldset id="sellerFields" style="display:none" disabled>
+      <!-- THÔNG TIN ĐƠN VỊ CUNG CẤP -->
+      <div class="text-uppercase fw-bold small text-warning-emphasis mt-3 mb-2">
+        Thông tin đơn vị cung cấp
+      </div>
+
+      <div class="mb-2">
+        <label class="form-label small fw-semibold mb-1">Tên đơn vị cung cấp <span class="text-danger">*</span></label>
+        <input name="shopName" class="form-control" placeholder="VD: Studio Áo Cưới ABC" required>
+      </div>
+
+      <div class="mb-2">
+        <label class="form-label small fw-semibold mb-1">Địa chỉ <span class="text-danger">*</span></label>
+        <input name="address" class="form-control" placeholder="123 Nguyễn Trãi, Q.1, TP.HCM" required>
+      </div>
+
+      <div class="row g-2 mb-2">
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold mb-1">Quy mô phục vụ <span class="text-danger">*</span></label>
+          <select name="capacity" class="form-select" required>
+            <option value="">Chọn quy mô</option>
+            <option value="SMALL">Nhỏ (dưới 20 đơn/tháng)</option>
+            <option value="MEDIUM">Trung bình (20 - 50 đơn/tháng)</option>
+            <option value="LARGE">Lớn (trên 50 đơn/tháng)</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold mb-1">Mã số thuế</label>
+          <input name="taxCode" class="form-control" placeholder="TAX001">
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label small fw-semibold mb-1">Mô tả đơn vị</label>
+        <textarea name="description" class="form-control" rows="3" placeholder="Giới thiệu dịch vụ, thế mạnh, kinh nghiệm..."></textarea>
+      </div>
+
+      <!-- THÔNG TIN NGÂN HÀNG -->
+      <div class="text-uppercase fw-bold small text-warning-emphasis mt-3 mb-2">
+        Thông tin ngân hàng <span class="text-muted fw-normal text-lowercase">(không bắt buộc)</span>
+      </div>
+
+      <div class="row g-2 mb-2">
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold mb-1">Ngân hàng</label>
+          <input name="bankName" class="form-control" placeholder="Vietcombank">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold mb-1">Số tài khoản</label>
+          <input name="bankAccount" class="form-control" placeholder="1234567890">
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label small fw-semibold mb-1">Tên chủ tài khoản</label>
+        <input name="bankAccountHolder" class="form-control" placeholder="NGUYEN VAN A">
+      </div>
+
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="agreePolicy" required>
+        <label class="form-check-label small" for="agreePolicy">
+          Tôi cam kết cung cấp thông tin chính xác và đồng ý với <a href="#" class="text-decoration-none">Chính sách đối tác</a>.
+        </label>
+      </div>
+    </fieldset>
+
+    <button id="submitBtn" class="btn btn-primary w-100">Đăng ký</button>
+  </form>
+</div>
+
+<script>
+  function toggleSellerFields(isSeller) {
+    const sellerFields = document.getElementById('sellerFields');
+    const submitBtn = document.getElementById('submitBtn');
+    sellerFields.style.display = isSeller ? 'block' : 'none';
+    sellerFields.disabled = !isSeller;
+    submitBtn.textContent = isSeller ? 'Đăng ký trở thành Đối tác' : 'Đăng ký';
+  }
+</script>
+
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

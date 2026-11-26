@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Dịch vụ')}"></head>
+<body>
+<th:block th:replace="~{fragments :: nav}"></th:block>
+<div class="container" style="max-width:680px">
+  <h3 class="mb-3" th:text="${s.id == null} ? 'Thêm dịch vụ' : 'Sửa dịch vụ'"></h3>
+  <form th:action="@{/seller/services/save}" method="post">
+    <input type="hidden" name="id" th:value="${s.id}">
+    <label class="form-label">Tên dịch vụ / gói</label><input name="name" class="form-control mb-2" th:value="${s.name}" required>
+    <div class="row">
+      <div class="col"><label class="form-label">Giá (₫)</label><input name="price" type="number" min="0" class="form-control mb-2" th:value="${s.price}" required></div>
+      <div class="col"><label class="form-label">Cách tính giá</label><select name="pricingType" class="form-select mb-2">
+        <option th:each="t : ${pricingTypes}" th:value="${t}" th:text="${t.label}" th:selected="${t == s.pricingType}"></option></select></div>
+    </div>
+    <div class="row">
+      <div class="col"><label class="form-label">Loại sự kiện</label><select name="eventType" class="form-select mb-2">
+        <option th:each="t : ${eventTypes}" th:value="${t}" th:text="${t.label}" th:selected="${t == s.eventType}"></option></select></div>
+      <div class="col"><label class="form-label">Thành phố / khu vực</label><input name="city" class="form-control mb-2" th:value="${s.city}"></div>
+    </div>
+    <div class="row">
+      <div class="col"><label class="form-label">Sức chứa tối đa (0 = không giới hạn)</label><input name="capacity" type="number" min="0" class="form-control mb-2" th:value="${s.capacity}"></div>
+      <div class="col"><label class="form-label">Nhận tối đa mấy lượt / ngày</label><input name="maxPerDay" type="number" min="1" class="form-control mb-2" th:value="${s.maxPerDay}"></div>
+    </div>
+    <div class="row">
+      <div class="col"><label class="form-label">Danh mục</label><select name="categoryId" class="form-select mb-2"><option value="">—</option>
+        <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${s.category != null and s.category.id == c.id}"></option></select></div>
+      <div class="col"><label class="form-label">Phong cách</label><select name="styleId" class="form-select mb-2"><option value="">—</option>
+        <option th:each="t : ${styles}" th:value="${t.id}" th:text="${t.name}" th:selected="${s.style != null and s.style.id == t.id}"></option></select></div>
+    </div>
+    <label class="form-label">Link ảnh</label><input name="imageUrl" class="form-control mb-2" th:value="${s.imageUrl}">
+    <label class="form-label">Mô tả chi tiết</label><textarea name="description" rows="4" class="form-control mb-3" th:text="${s.description}"></textarea>
+    <button class="btn btn-primary">Lưu</button> <a class="btn btn-link" th:href="@{/seller/services}">Hủy</a>
+  </form>
+</div>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

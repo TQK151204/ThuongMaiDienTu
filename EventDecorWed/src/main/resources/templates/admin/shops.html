@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Kiểm duyệt nhà cung cấp')}"></head>
+<body>
+<th:block th:replace="~{fragments :: nav}"></th:block>
+
+<div class="container py-3">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h3 class="mb-0" style="color:#7a1f3d">Kiểm duyệt tài khoản nhà cung cấp</h3>
+    <form class="d-flex gap-2" method="get" th:action="@{/admin/shops}">
+      <input name="q" th:value="${q}" class="form-control form-control-sm" placeholder="Tìm tên shop hoặc email...">
+      <select name="status" class="form-select form-select-sm" style="width:170px">
+        <option value="">Tất cả trạng thái</option>
+        <option value="PENDING" th:selected="${status == 'PENDING'}">Chờ duyệt</option>
+        <option value="APPROVED" th:selected="${status == 'APPROVED'}">Đã duyệt</option>
+        <option value="REJECTED" th:selected="${status == 'REJECTED'}">Từ chối / Đã khóa</option>
+      </select>
+      <button class="btn btn-sm btn-primary text-nowrap">Lọc</button>
+    </form>
+  </div>
+
+  <p class="text-muted" th:if="${shops.empty}">Không có nhà cung cấp nào.</p>
+
+  <div class="table-responsive" th:unless="${shops.empty}">
+    <table class="table align-middle table-hover">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>Tên đơn vị</th>
+          <th>Chủ sở hữu &amp; Liên hệ</th>
+          <th>Địa chỉ / Quy mô</th>
+          <th>Trạng thái</th>
+          <th class="text-end">Kiểm duyệt</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="s : ${shops}" th:with="st=${s.status != null ? s.status : (s.active ? 'APPROVED' : 'REJECTED')}">
+          <td th:text="'#' + ${s.id}"></td>
+          <td>
+            <a th:href="@{/shop/{id}(id=${s.id})}" class="fw-semibold text-decoration-none" th:text="${s.name}"></a>
+            <div class="small text-muted" th:if="${s.taxCode != null and !s.taxCode.isBlank()}" th:text="'MST: ' + ${s.taxCode}"></div>
+          </td>
+          <td>
+            <div th:text="${s.owner.fullName}"></div>
+            <small class="text-muted" th:text="${s.owner.email + (s.owner.phone != null ? ' · ' + s.owner.phone : '')}"></small>
+          </td>
+          <td>
+            <div class="small" th:text="${s.address ?: '—'}"></div>
+            <span class="badge bg-light text-dark border" th:if="${s.capacity}" th:text="'Quy mô: ' + ${s.capacity}"></span>
+          </td>
+          <td>
+            <span class="badge"
+                  th:classappend="${st == 'PENDING' ? 'bg-warning text-dark' : (st == 'APPROVED' ? 'bg-success' : 'bg-danger')}"
+                  th:text="${st == 'PENDING' ? 'Chờ duyệt' : (st == 'APPROVED' ? 'Đã duyệt' : 'Từ chối / Đã khóa')}"></span>
+          </td>
+          <td class="text-end text-nowrap">
+            <button type="button" class="btn btn-sm btn-outline-secondary me-1"
+                    data-bs-toggle="modal" th:data-bs-target="'#shopModal-' + ${s.id}">Hồ sơ</button>
+
+            <!-- Nút Chấp nhận (hiện khi Chờ duyệt hoặc Đã khóa) -->
+            <form th:if="${st != 'APPROVED'}" th:action="@{/admin/shops/{id}/approve(id=${s.id})}" method="post" class="d-inline">
+              <button class="btn btn-sm btn-success">✓ Chấp nhận</button>
+            </form>
+
+            <!-- Nút Từ chối / Khóa -->
+            <form th:if="${st != 'REJECTED'}" th:action="@{/admin/shops/{id}/reject(id=${s.id})}" method="post" class="d-inline">
+              <button class="btn btn-sm btn-outline-danger" th:text="${st == 'PENDING' ? '✕ Từ chối' : 'Khóa'}"></button>
+            </form>
+
+            <!-- Modal xem hồ sơ đối tác -->
+            <div class="modal fade text-start" th:id="'shopModal-' + ${s.id}" tabindex="-1">
+              <div class="modal-dialog">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h5 class="modal-title fw-bold" th:text="${s.name}"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                  </div>
+                  <div class="modal-body small">
+                    <p class="mb-1"><b>Chủ shop:</b> <span th:text="${s.owner.fullName}"></span> (<span th:text="${s.owner.email}"></span>)</p>
+                    <p class="mb-1"><b>SĐT:</b> <span th:text="${s.owner.phone ?: 'Chưa cập nhật'}"></span></p>
+                    <p class="mb-1"><b>Địa chỉ:</b> <span th:text="${s.address ?: 'Chưa cập nhật'}"></span></p>
+                    <p class="mb-1"><b>Quy mô:</b> <span th:text="${s.capacity ?: 'Chưa cập nhật'}"></span></p>
+                    <p class="mb-1"><b>Mã số thuế:</b> <span th:text="${s.taxCode ?: 'Không có'}"></span></p>
+                    <p class="mb-2"><b>Mô tả:</b> <span th:text="${s.description ?: 'Không có'}"></span></p>
+                    <hr>
+                    <p class="mb-1"><b>Ngân hàng:</b> <span th:text="${s.bankName ?: 'Chưa cập nhật'}"></span></p>
+                    <p class="mb-1"><b>Số tài khoản:</b> <span th:text="${s.bankAccount ?: 'Chưa cập nhật'}"></span></p>
+                    <p class="mb-0"><b>Chủ tài khoản:</b> <span th:text="${s.bankAccountHolder ?: 'Chưa cập nhật'}"></span></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

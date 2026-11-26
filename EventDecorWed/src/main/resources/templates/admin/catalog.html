@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${title})}"></head>
+<body>
+<th:block th:replace="~{fragments :: nav}"></th:block>
+<div class="container" style="max-width:600px">
+  <h3 class="mb-3" th:text="'Quản lý ' + ${title}"></h3>
+  <form th:action="@{/admin/{b}/add(b=${base})}" method="post" class="d-flex gap-2 mb-3">
+    <input name="name" class="form-control" placeholder="Tên mới" required><button class="btn btn-primary">Thêm</button></form>
+  <ul class="list-group">
+    <li class="list-group-item d-flex justify-content-between align-items-center" th:each="i : ${items}">
+      <span th:text="${i.name}"></span>
+      <form th:action="@{/admin/{b}/{id}/delete(b=${base},id=${i.id})}" method="post" onsubmit="return confirm('Xóa?')">
+        <button class="btn btn-sm btn-outline-danger">Xóa</button></form></li>
+  </ul>
+</div>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

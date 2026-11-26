@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(${s.name})}"></head>
+<body>
+<th:block th:replace="~{fragments :: nav}"></th:block>
+<div class="container pb-5"><div class="row g-4">
+  <div class="col-md-6"><img th:src="${s.imageUrl} ?: 'https://placehold.co/600x420/f8d7e0/7a1f3d?text=EventDecor'" class="img-fluid rounded"></div>
+  <div class="col-md-6">
+    <span class="badge bg-light text-dark" th:text="${s.eventType.label}"></span>
+    <h3 class="mt-1" th:text="${s.name}"></h3>
+    <div class="text-muted mb-2">
+      Nhà cung cấp:
+      <a th:href="@{/shop/{id}(id=${s.shop.id})}" class="fw-bold text-decoration-none" th:text="${s.shop.name}"></a>
+      <a th:href="@{/shop/{id}(id=${s.shop.id})}" class="badge bg-light text-dark border text-decoration-none ms-1">Xem trang đối tác &amp; tạo gói riêng →</a>
+      <span th:if="${s.city}"> · 📍 <span th:text="${s.city}"></span></span><br>
+      Danh mục: <span th:text="${s.category != null} ? ${s.category.name} : '—'"></span>
+      · Phong cách: <span th:text="${s.style != null} ? ${s.style.name} : '—'"></span>
+      <span th:if="${s.capacity > 0}"> · Sức chứa tối đa: <b th:text="${s.capacity}"></b> khách</span>
+    </div>
+    <h3 class="my-3" style="color:#b03060" th:text="${#numbers.formatDecimal(s.price,1,'POINT',0,'COMMA')} + ' ₫' + ${s.pricingType.unit}"></h3>
+    <p style="white-space:pre-line" th:text="${s.description}"></p>
+
+    <div class="alert alert-warning py-2" th:if="${!fullDates.empty}">
+      <b>Đã kín lịch:</b>
+      <span class="badge bg-secondary me-1" th:each="d : ${fullDates}" th:text="${#temporals.format(d,'dd/MM/yyyy')}"></span>
+    </div>
+
+    <form sec:authorize="hasRole('CUSTOMER')" th:action="@{/cart/add}" method="post" class="border rounded p-3 bg-light">
+      <input type="hidden" name="serviceId" th:value="${s.id}">
+      <div class="row g-2">
+        <div class="col-sm-6"><label class="form-label small mb-0">Ngày tổ chức</label>
+          <input type="date" name="eventDate" th:min="${tomorrow}" class="form-control" required></div>
+        <div class="col-sm-6" th:if="${s.pricingType.name() != 'FIXED'}"><label class="form-label small mb-0">Số khách</label>
+          <input type="number" name="guests" min="1" th:max="${s.capacity > 0 ? s.capacity : null}" class="form-control" required></div>
+        <input type="hidden" name="guests" value="0" th:if="${s.pricingType.name() == 'FIXED'}">
+      </div>
+      <button class="btn btn-primary mt-3 w-100">Thêm vào giỏ dịch vụ</button>
+    </form>
+    <a sec:authorize="isAnonymous()" th:href="@{/login}" class="btn btn-outline-primary">Đăng nhập để đặt lịch</a>
+
+    <details class="mt-4" sec:authorize="isAuthenticated()">
+      <summary class="text-danger">⚑ Báo cáo vi phạm</summary>
+      <form th:action="@{/report}" method="post" class="mt-2">
+        <input type="hidden" name="targetType" value="SERVICE"><input type="hidden" name="targetId" th:value="${s.id}">
+        <textarea name="reason" class="form-control mb-2" required placeholder="Lý do báo cáo"></textarea>
+        <button class="btn btn-sm btn-outline-danger">Gửi báo cáo</button>
+      </form>
+    </details>
+  </div>
+</div></div>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Đơn & lịch')}"></head>
+<body>
+  
+<th:block th:replace="~{fragments :: nav}"></th:block>
+<div class="container">
+  <h3 class="mb-1">Đơn đặt &amp; lịch sự kiện</h3>
+  <p class="text-muted">Sắp xếp theo ngày tổ chức gần nhất.</p>
+  <table class="table align-middle">
+    <thead><tr><th>Ngày tổ chức</th><th>Mã</th><th>Khách hàng</th><th>Dịch vụ</th><th>Tổng</th><th>Thanh toán</th><th style="width:230px">Trạng thái</th></tr></thead>
+    <tbody><tr th:each="o : ${orders}">
+      <td class="fw-bold" th:text="${#temporals.format(o.eventDate,'dd/MM/yyyy')}"></td>
+      <td th:text="'#' + ${o.id}"></td>
+      <td><div th:text="${o.contactName}"></div>
+        <small class="text-muted" th:text="${o.phone + ' · ' + o.venue}"></small>
+        <div th:if="${o.note}"><small class="fst-italic" th:text="${'“' + o.note + '”'}"></small></div></td>
+      <td><div th:each="i : ${o.items}" th:text="${i.service.name + (i.guests > 0 ? ' (' + i.guests + ' khách)' : '')}"></div></td>
+      <td th:text="${#numbers.formatDecimal(o.total,1,'POINT',0,'COMMA')}"></td>
+      <td th:text="${o.paymentStatus == 'PAID' ? 'Đủ' : (o.paymentStatus == 'DEPOSIT_PAID' ? 'Đã cọc' : 'Chưa')}"></td>
+      <td><form th:action="@{/seller/orders/{id}/status(id=${o.id})}" method="post" class="d-flex gap-1">
+        <select name="status" class="form-select form-select-sm">
+          <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}" th:selected="${s == o.status}"></option></select>
+        <button class="btn btn-sm btn-primary">Lưu</button></form></td>
+    </tr></tbody>
+  </table>
+</div>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Doanh thu')}"></head>
+<body>
+<th:block th:replace="~{fragments :: nav}"></th:block>
+<div class="container pb-5">
+  <h3 class="mb-3">Doanh thu &amp; thống kê</h3>
+  <div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card text-bg-success"><div class="card-body"><div>Doanh thu (sự kiện đã hoàn thành)</div>
+      <h3 th:text="${#numbers.formatDecimal(total,1,'POINT',0,'COMMA')} + ' ₫'"></h3></div></div></div>
+    <div class="col-md-4"><div class="card text-bg-primary"><div class="card-body"><div>Tổng số đơn</div><h3 th:text="${orderCount}"></h3></div></div></div>
+    <div class="col-md-4"><div class="card text-bg-info"><div class="card-body"><div>Đơn hoàn thành</div><h3 th:text="${done.size()}"></h3></div></div></div>
+  </div>
+  <div class="row g-4 mb-4">
+    <div class="col-md-6"><div class="card"><div class="card-body"><h6>Doanh thu theo tháng tổ chức</h6><canvas id="c1"></canvas></div></div></div>
+    <div class="col-md-3"><div class="card"><div class="card-body"><h6>Đơn theo trạng thái</h6><canvas id="c2"></canvas></div></div></div>
+    <div class="col-md-3"><div class="card"><div class="card-body"><h6>Top dịch vụ theo doanh thu</h6><canvas id="c3"></canvas></div></div></div>
+  </div>
+  <h5>Chi tiết sự kiện đã hoàn thành</h5>
+  <table class="table table-sm">
+    <thead><tr><th>Mã</th><th>Ngày tổ chức</th><th>Nhà cung cấp</th><th>Khách</th><th>Tổng</th></tr></thead>
+    <tbody><tr th:each="o : ${done}"><td th:text="'#' + ${o.id}"></td>
+      <td th:text="${#temporals.format(o.eventDate,'dd/MM/yyyy')}"></td><td th:text="${o.shop.name}"></td>
+      <td th:text="${o.contactName}"></td><td th:text="${#numbers.formatDecimal(o.total,1,'POINT',0,'COMMA')}"></td></tr></tbody>
+  </table>
+</div>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+  const months = /*[[${months}]]*/ [], mv = /*[[${monthValues}]]*/ [];
+  const sl = /*[[${statusLabels}]]*/ [], sv = /*[[${statusValues}]]*/ [];
+  const tl = /*[[${topLabels}]]*/ [], tv = /*[[${topValues}]]*/ [];
+  new Chart(c1, {type:'bar', data:{labels:months, datasets:[{label:'Doanh thu (₫)', data:mv, backgroundColor:'#b03060'}]}});
+  new Chart(c2, {type:'doughnut', data:{labels:sl, datasets:[{data:sv}]}});
+  new Chart(c3, {type:'bar', data:{labels:tl, datasets:[{label:'₫', data:tv, backgroundColor:'#7a1f3d'}]}, options:{indexAxis:'y'}});
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Quản lý dịch vụ')}"></head>
+<body>
+<th:block th:replace="~{fragments :: nav}"></th:block>
+<div class="container">
+  <div class="d-flex justify-content-between mb-3"><h3>Quản lý dịch vụ</h3>
+    <a class="btn btn-primary" th:href="@{/seller/services/new}">+ Thêm dịch vụ</a></div>
+  <table class="table align-middle">
+    <thead><tr><th>Ảnh</th><th>Tên</th><th>Loại sự kiện</th><th>Nhà cung cấp</th><th>Giá</th><th>Lượt/ngày</th><th></th></tr></thead>
+    <tbody><tr th:each="s : ${services}">
+      <td><img th:src="${s.imageUrl} ?: 'https://placehold.co/60x60'" width="60" height="60" style="object-fit:cover"></td>
+      <td th:text="${s.name}"></td><td th:text="${s.eventType.label}"></td><td th:text="${s.shop.name}"></td>
+      <td th:text="${#numbers.formatDecimal(s.price,1,'POINT',0,'COMMA')} + ${s.pricingType.unit}"></td>
+      <td th:text="${s.maxPerDay}"></td>
+      <td class="d-flex gap-1">
+        <a class="btn btn-sm btn-outline-primary" th:href="@{/seller/services/{id}/edit(id=${s.id})}">Sửa</a>
+        <form th:action="@{/seller/services/{id}/delete(id=${s.id})}" method="post" onsubmit="return confirm('Ẩn dịch vụ này?')">
+          <button class="btn btn-sm btn-outline-danger">Ẩn</button></form></td>
+    </tr></tbody>
+  </table>
+</div>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

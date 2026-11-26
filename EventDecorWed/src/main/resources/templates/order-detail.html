@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Chi tiết đơn')}"></head>
+<body>
+<th:block th:replace="~{fragments :: nav}"></th:block>
+<div class="container">
+  <a th:href="@{/orders}">&larr; Quay lại</a>
+  <h3 class="my-3">Đơn <span th:text="'#' + ${o.id}"></span> <span class="badge bg-secondary" th:text="${o.status.label}"></span></h3>
+  <p>Nhà cung cấp: <b th:text="${o.shop.name}"></b><br>
+     Liên hệ: <span th:text="${o.contactName + ' - ' + o.phone}"></span><br>
+     Địa điểm: <span th:text="${o.venue}"></span><br>
+     <span th:if="${o.note}">Ghi chú: <span th:text="${o.note}"></span><br></span>
+     Thanh toán: <span th:text="${o.paymentMethod == 'ONLINE' ? 'Online' : 'Trực tiếp'}"></span> ·
+     <b th:text="${o.paymentStatus == 'PAID' ? 'Đã thanh toán đủ' : (o.paymentStatus == 'DEPOSIT_PAID' ? 'Đã cọc' : 'Chưa thanh toán')}"></b></p>
+  <table class="table">
+    <thead><tr><th>Dịch vụ</th><th>Ngày</th><th>Số khách</th><th>Thành tiền</th></tr></thead>
+    <tbody><tr th:each="i : ${o.items}">
+      <td th:text="${i.service.name}"></td><td th:text="${#temporals.format(i.eventDate,'dd/MM/yyyy')}"></td>
+      <td th:text="${i.guests > 0 ? i.guests : '—'}"></td><td th:text="${#numbers.formatDecimal(i.amount,1,'POINT',0,'COMMA')}"></td></tr></tbody>
+    <tfoot>
+      <tr><th colspan="3" class="text-end">Tổng</th><th th:text="${#numbers.formatDecimal(o.total,1,'POINT',0,'COMMA')} + ' ₫'"></th></tr>
+      <tr><td colspan="3" class="text-end">Đặt cọc 30%</td><td th:text="${#numbers.formatDecimal(o.depositAmount,1,'POINT',0,'COMMA')} + ' ₫'"></td></tr>
+      <tr><td colspan="3" class="text-end">Còn lại</td><td th:text="${#numbers.formatDecimal(o.remaining,1,'POINT',0,'COMMA')} + ' ₫'"></td></tr>
+    </tfoot>
+  </table>
+  <div class="d-flex gap-2" th:if="${o.status.name() != 'CANCELLED'}">
+    <form th:if="${o.paymentMethod == 'ONLINE' and o.paymentStatus == 'UNPAID'}" th:action="@{/orders/{id}/pay(id=${o.id})}" method="post">
+      <button class="btn btn-success">Thanh toán đặt cọc (giả lập)</button></form>
+    <form th:if="${o.paymentMethod == 'ONLINE' and o.paymentStatus == 'DEPOSIT_PAID'}" th:action="@{/orders/{id}/pay(id=${o.id})}" method="post">
+      <button class="btn btn-success">Thanh toán phần còn lại (giả lập)</button></form>
+    <form th:if="${o.status.name() == 'PENDING'}" th:action="@{/orders/{id}/cancel(id=${o.id})}" method="post">
+      <button class="btn btn-outline-danger">Hủy đơn</button></form>
+  </div>
+</div>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

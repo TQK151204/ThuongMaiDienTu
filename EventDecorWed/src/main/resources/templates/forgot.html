@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Quên mật khẩu')}"></head>
+<body>
+<th:block th:replace="~{fragments :: nav}"></th:block>
+<div class="container" style="max-width:420px">
+  <h3 class="mb-3">Lấy lại mật khẩu</h3>
+  <form th:action="@{/forgot}" method="post">
+    <input name="email" type="email" class="form-control mb-3" placeholder="Email đã đăng ký" required>
+    <button class="btn btn-primary w-100">Gửi liên kết</button>
+  </form>
+</div>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

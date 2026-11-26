@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Đăng nhập')}"></head>
+<body>
+<th:block th:replace="~{fragments :: nav}"></th:block>
+<div class="container" style="max-width:420px">
+  <h3 class="mb-3">Đăng nhập</h3>
+  <div class="alert alert-danger" th:if="${param.error}">Sai email/mật khẩu hoặc tài khoản bị khóa</div>
+  <div class="alert alert-success" th:if="${param.registered}">Đăng ký thành công, hãy đăng nhập</div>
+  <div class="alert alert-warning" th:if="${param.pending}">
+    Đăng ký đối tác thành công! Tài khoản của bạn đang chờ Quản trị viên kiểm duyệt trước khi đăng nhập.
+  </div>
+  <div class="alert alert-success" th:if="${param.reset}">Đã đổi mật khẩu, hãy đăng nhập</div>
+  <form th:action="@{/login}" method="post">
+    <input name="email" type="email" class="form-control mb-2" placeholder="Email" required>
+    <input name="password" type="password" class="form-control mb-3" placeholder="Mật khẩu" required>
+    <button class="btn btn-primary w-100">Đăng nhập</button>
+  </form>
+  <a th:href="@{/oauth2/authorization/google}" class="btn btn-outline-danger w-100 mt-2">Đăng nhập bằng Google</a>
+  <a th:href="@{/oauth2/authorization/facebook}" class="btn btn-outline-primary w-100 mt-2">Đăng nhập bằng Facebook</a>
+  <div class="d-flex justify-content-between mt-3"><a th:href="@{/forgot}">Quên mật khẩu?</a><a th:href="@{/register}">Tạo tài khoản</a></div>
+</div>
+<th:block th:replace="~{fragments :: scriptsNoFooter}"></th:block></body>
+</html>
